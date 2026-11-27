@@ -3261,8 +3261,15 @@ FOR EACH ROW EXECUTE FUNCTION exam.fn_prevent_group_delete();
 \item \texttt{Teachers}: только \texttt{SELECT};
 \item \texttt{ExamSessions} и \texttt{Faculties}: прямого доступа нет.
 \end{itemize}
-Скрипт настройки прав:
-\lstinputlisting[language=SQL]{sql/05_access.sql}
+
+\textbf{Этап 1. Создание ролей.}
+\lstinputlisting[language=SQL,firstline=1,lastline=16]{sql/05_access.sql}
+
+\textbf{Этап 2. Подключение к базе и сброс прежних прав.}
+\lstinputlisting[language=SQL,firstline=18,lastline=24]{sql/05_access.sql}
+
+\textbf{Этап 3. Права на таблицы.}
+\lstinputlisting[language=SQL,firstline=26,lastline=34]{sql/05_access.sql}
 
 \subsection*{Представления и стандартная роль}
 \addcontentsline{toc}{subsection}{Представления и стандартная роль}
@@ -3271,14 +3278,29 @@ FOR EACH ROW EXECUTE FUNCTION exam.fn_prevent_group_delete();
 \texttt{v\_exam\_schedule} соединяет группы, дисциплины, экзамены и
 преподавателей, скрывая UUID и показывая только данные расписания.
 
+\textbf{Этап 4. Представления.}
+\lstinputlisting[language=SQL,firstline=36,lastline=48]{sql/05_access.sql}
+
 Роль \texttt{exam\_editor} не предназначена для входа в систему
 (атрибут \texttt{NOLOGIN}). Ей предоставлены \texttt{SELECT} и
 \texttt{UPDATE} только столбца \texttt{StudentCount} представления
 \texttt{v\_group\_load}. Затем роль назначена пользователю \texttt{test}.
+
+\textbf{Этап 5. Права роли и её назначение.}
+\lstinputlisting[language=SQL,firstline=50,lastline=53]{sql/05_access.sql}
+
 Для вставки в многотабличное представление создан триггер
 \texttt{INSTEAD OF INSERT}. Он по естественным ключам находит группу,
 дисциплину и преподавателя и вставляет соответствующие UUID в
-\texttt{ExamSessions}.
+\texttt{ExamSessions}. Последовательностей в схеме нет: ключи типа
+\texttt{UUID} формируются функцией \texttt{gen\_random\_uuid()}, поэтому
+права на последовательности не требуются.
+
+\textbf{Этап 6. Функция триггера.}
+\lstinputlisting[language=SQL,firstline=55,lastline=80]{sql/05_access.sql}
+
+\textbf{Этап 7. Триггер вставки, доступ к представлению и права по умолчанию.}
+\lstinputlisting[language=SQL,firstline=82,lastline=91]{sql/05_access.sql}
 
 \subsection*{Проверка работы от имени test}
 \addcontentsline{toc}{subsection}{Проверка работы от имени test}
